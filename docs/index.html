@@ -132,7 +132,13 @@
     padding: 0.5rem 0.7rem; font-size: 0.8rem; margin-top: 0.3rem;
   }
   .empty, .error { color: var(--muted); padding: 2rem 0; }
-  .notes { margin-top: 3rem; color: var(--muted); font-size: 0.82rem; line-height: 1.6; }
+  .guide { margin-top: 2.5rem; padding-top: 1.5rem; border-top: 1px solid var(--border); line-height: 1.6; }
+  .guide h2 { font-size: 1.2rem; margin: 1.6rem 0 0.5rem; }
+  .guide h2:first-child { margin-top: 0; }
+  .guide p, .guide li { color: var(--muted); font-size: 0.92rem; }
+  .guide ol, .guide ul { padding-left: 1.3rem; margin: 0.5rem 0 1rem; }
+  .guide li { margin-bottom: 0.35rem; }
+  .notes { margin-top: 2rem; color: var(--muted); font-size: 0.82rem; line-height: 1.6; }
   footer {
     max-width: 1080px; margin: 2.5rem auto 0; padding-top: 1.25rem;
     border-top: 1px solid var(--border); color: var(--muted); font-size: 0.82rem;
@@ -153,9 +159,10 @@
   <p class="lede" style="margin-top: 0.6rem;">
     Self-reported pointwise rubric scores (0–10 per question) against the
     <a href="https://huggingface.co/datasets/EigenformAI/groundtruth-dynamic-benchmarking">groundtruth-dynamic-benchmarking</a>
-    geology rubrics, read live from public datasets. Nothing is hardcoded on this page.
+    geology rubrics, read live from public datasets (with a dated baseline snapshot shown before scripts load).
   </p>
   <div class="links">
+    <a href="https://www.eigenform.ai/groundtruth-benchmark">Groundtruth overview &amp; methodology ↗</a>
     <a href="https://huggingface.co/datasets/EigenformAI/groundtruth-dynamic-benchmarking">Benchmark dataset ↗</a>
     <a href="https://github.com/EigenformAI/groundtruth-dynamic-benchmarking">Eval harness (GitHub) ↗</a>
     <a href="https://huggingface.co/datasets/EigenformAI/groundtruth-dynamic-benchmarking-submissions">Submit a result ↗</a>
@@ -177,8 +184,54 @@
   </div>
 
   <div id="banner"></div>
-  <div id="status" class="status">Loading…</div>
-  <div id="table-container"></div>
+  <div id="status" class="status">Baseline snapshot (August 2026, verified 2026-12-23) — live per-rubric rows load from Hugging Face when scripts run.</div>
+  <div id="table-container">
+    <table>
+      <thead><tr>
+        <th>Model</th><th class="num">Overall mean /10</th><th>95% CI</th>
+        <th class="num">Coe (WAMEX)</th><th class="num">Supergene (USGS)</th>
+        <th class="num">Technical (NI 43-101)</th><th class="num">Gate fails</th>
+      </tr></thead>
+      <tbody>
+        <tr><td class="primary">Kimi K3</td><td class="num"><span class="score">8.81</span></td><td>8.66–8.97</td><td class="num">9.10</td><td class="num">8.72</td><td class="num">8.62</td><td class="num">0</td></tr>
+        <tr><td class="primary">Claude Sonnet 5</td><td class="num"><span class="score">8.62</span></td><td>8.36–8.84</td><td class="num">8.86</td><td class="num">8.54</td><td class="num">8.46</td><td class="num">3</td></tr>
+        <tr><td class="primary">GPT-5.6 Sol</td><td class="num"><span class="score">8.50</span></td><td>8.32–8.68</td><td class="num">8.88</td><td class="num">8.26</td><td class="num">8.36</td><td class="num">0</td></tr>
+        <tr><td class="primary">OxAlpha</td><td class="num"><span class="score">8.44</span></td><td>8.15–8.69</td><td class="num">8.68</td><td class="num">8.42</td><td class="num">8.22</td><td class="num">4</td></tr>
+        <tr><td class="primary">Deepseek V4 Pro</td><td class="num"><span class="score">7.79</span></td><td>7.57–8.01</td><td class="num">8.46</td><td class="num">7.58</td><td class="num">7.34</td><td class="num">1</td></tr>
+        <tr><td class="primary">Grok 4.6</td><td class="num"><span class="score">7.73</span></td><td>7.51–7.95</td><td class="num">8.42</td><td class="num">7.16</td><td class="num">7.62</td><td class="num">1</td></tr>
+        <tr><td class="primary">Gemini 3.1 Pro Preview</td><td class="num"><span class="score">7.55</span></td><td>7.32–7.77</td><td class="num">7.76</td><td class="num">7.26</td><td class="num">7.62</td><td class="num">1</td></tr>
+        <tr><td class="primary">GLM 4.7</td><td class="num"><span class="score">6.81</span></td><td>6.53–7.07</td><td class="num">6.98</td><td class="num">6.70</td><td class="num">6.76</td><td class="num">4</td></tr>
+      </tbody>
+    </table>
+    <p class="sub" style="margin-top: 0.6rem;">
+      Snapshot of the 8-model baseline across 150 questions (August 2026; live Hugging Face dataset checked 2026-12-23).
+      Interactive per-rubric rows replace this table once scripts load; see <a href="results/">full results and cost breakdowns</a> for charts and tier tests.
+    </p>
+  </div>
+
+  <section class="guide" aria-label="Benchmark method and submission guide">
+    <h2 id="how-groundtruth-scores-models">How Groundtruth scores models</h2>
+    <p>
+      Each benchmark run follows a four-step pipeline: primary geological records are turned into district question sets paired with source-anchored rubrics; a candidate model or agent answers every question; an independent judge model (<code>openai/gpt-5.5</code>) grades each response 0–10 against the rubric, zeroing any answer that fails the question's factual gate; and the per-question scores are published to this leaderboard.
+      The full pipeline runs via the <a href="https://github.com/EigenformAI/groundtruth-dynamic-benchmarking">open-source evaluation harness on GitHub (<code>EigenformAI/groundtruth-dynamic-benchmarking</code>)</a>; for project background and grading design, see the <a href="https://www.eigenform.ai/groundtruth-benchmark">Groundtruth overview and methodology</a>.
+    </p>
+    <ul>
+      <li><strong>Model track:</strong> evaluates language models directly with no custom scaffolding, holding the rubric fixed so model reasoning is the variable.</li>
+      <li><strong>Harness track:</strong> pins the underlying model to <code>GLM 4.7</code> (<code>openrouter/z-ai/glm-4.7</code>) so retrieval, tool use, and agent scaffolding are isolated against the raw baseline.</li>
+      <li><strong>Three 50-question districts:</strong> <strong>Coe</strong> (<code>coe</code>, Western Australian WAMEX mineral-exploration reports for the Coe Goldfield), <strong>Supergene</strong> (<code>supergene</code>, four 1924–1927 USGS Western US ore-deposit studies), and <strong>Technical</strong> (<code>technical</code>, NI 43-101 technical reports), plus a 3-question <strong>Yudnamutana Copper</strong> (<code>yudnamutana</code>) sample rubric for local checks.</li>
+    </ul>
+    <p>
+      As of the August 2026 baseline (verified against the live dataset on 2026-12-23), the top tier across all 150 questions — <strong>Kimi K3</strong> (8.81/10), <strong>Claude Sonnet 5</strong> (8.62), <strong>GPT-5.6 Sol</strong> (8.50), and <strong>OxAlpha</strong> (8.44) — is statistically tied within overlapping 95% confidence intervals; see <a href="results/">full three-district results</a> for per-question spreads and spend.
+    </p>
+
+    <h2 id="enter-the-leaderboard">Enter the leaderboard</h2>
+    <ol>
+      <li>Score your model or agent harness against a published rubric (<code>coe</code>, <code>supergene</code>, <code>technical</code>, or <code>yudnamutana</code>) using the <a href="https://github.com/EigenformAI/groundtruth-dynamic-benchmarking">open-source evaluation harness</a>.</li>
+      <li>Fork the <a href="https://huggingface.co/datasets/EigenformAI/groundtruth-dynamic-benchmarking-submissions">Hugging Face submissions dataset</a> and copy <code>submissions/_template/</code> into <code>submissions/model-benchmark/&lt;slug&gt;/</code> or <code>submissions/harness-benchmark/&lt;slug&gt;/</code>.</li>
+      <li>Add your unedited per-question <code>scores.json</code> and complete <code>meta.json</code> (<code>rubric_key</code>, <code>candidate_model_id</code>, and <code>contact_or_repo</code>, plus <code>harness_name</code> and <code>harness_repo</code> for harness entries).</li>
+      <li>Open a pull request on Hugging Face — merged submissions appear on this live leaderboard within minutes.</li>
+    </ol>
+  </section>
 
   <section class="notes" aria-label="Scoring and methodology notes">
     <p>
@@ -197,13 +250,14 @@
       <strong>By harness</strong> fixes the model (see
       <code>harness_track.json</code> in the benchmark dataset) so only rows
       calling that exact model are shown, ranked by harness rather than by
-      model — see the submissions dataset README for how to enter.
+      model — see the <a href="https://huggingface.co/datasets/EigenformAI/groundtruth-dynamic-benchmarking-submissions">submissions dataset README</a> for how to enter.
     </p>
   </section>
 </main>
 <footer>
-  <span>© Eigenform · Groundtruth Dynamic Benchmarking</span>
+  <span>© Eigenform · Groundtruth Dynamic Benchmarking · Last updated: 2026-12-23</span>
   <div class="footer-links">
+    <a href="https://www.eigenform.ai/groundtruth-benchmark">Overview &amp; methodology ↗</a>
     <a href="https://www.eigenform.ai/">eigenform.ai ↗</a>
   </div>
 </footer>
